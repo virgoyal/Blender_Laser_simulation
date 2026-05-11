@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package laserfan;
+
+message Vec3 {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+message Mat4 {
+  repeated double m = 1 [packed = true]; // length = 16
+}
+
+enum LaserType {
+  LASER_TYPE_UNSPECIFIED = 0;
+  MINUS  = 1;
+  CENTER = 2;
+  PLUS   = 3;
+}
+
+enum LaserRigType {
+  LASER_RIG_TYPE_UNSPECIFIED = 0;
+  FAN = 1;
+  STACK = 2;
+}
+
+message LaserPlane {
+  LaserType type = 1;
+  repeated Vec3 points_world = 2;
+}
+
+message Multibeam {
+  repeated LaserPlane planes = 1; // max size = 3
+}
+
+message Reading {
+  Multibeam multibeam = 1;
+  Mat4 world_to_plane = 2;
+  LaserRigType rig_type = 3;
+  // Absolute laser origin in world space (pose translation only; separate from world_to_plane).
+  Vec3 laser_origin_world = 4;
+  // Pose sweep angles in degrees (offsets applied via delta rotation).
+  double pose_pitch_deg = 5;
+  double pose_roll_deg = 6;
+  double pose_yaw_deg = 7;
+}
+
+message Experiment {
+  repeated Reading readings = 1;
+}
